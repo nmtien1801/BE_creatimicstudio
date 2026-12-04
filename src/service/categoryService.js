@@ -18,7 +18,6 @@ const getListCategory = async (query = {}) => {
       order: [["createdAt", "DESC"]],
       attributes: {
         include: [
-          // Subquery đếm sản phẩm cho danh mục CHA
           [
             db.sequelize.literal(`(
               SELECT COUNT(*)
@@ -33,10 +32,13 @@ const getListCategory = async (query = {}) => {
         // ===== 1. PRODUCTS CỦA CATEGORY CHA =====
         {
           model: db.Product,
-          as: "product", // Đảm bảo alias này khớp với khai báo trong model
+          as: "product",
+          where: { status: true },
+          required: false,
           attributes: ["id", "name", "price", "image", "status"],
           through: { attributes: [] },
         },
+
         // ===== 2. CATEGORY CON =====
         {
           model: db.Category,
@@ -47,7 +49,6 @@ const getListCategory = async (query = {}) => {
             "icon",
             "status",
             "parentId",
-            // Subquery đếm sản phẩm cho danh mục CON
             [
               db.sequelize.literal(`(
                 SELECT COUNT(*)
@@ -62,6 +63,8 @@ const getListCategory = async (query = {}) => {
             {
               model: db.Product,
               as: "product",
+              where: { status: true },
+              required: false,
               attributes: ["id", "name", "price", "image", "status"],
               through: { attributes: [] },
             },
@@ -93,7 +96,6 @@ const getListCategory = async (query = {}) => {
     return { EM: "Error from service", EC: -1, DT: "" };
   }
 };
-
 const getCategoryById = async (id) => {
   try {
     const category = await db.Category.findByPk(id, {
